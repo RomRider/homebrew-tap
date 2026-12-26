@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+    inputs:
+      idle_days:
+        description: Commit to stay active if the last commit is at least this many days old
+        default: '40'
   push:
     branches: [main]
 
@@ -43,3 +47,27 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -am "ma-tui $VERSION"
           git push
+
+  # GitHub turns the schedule off after 60 days without a commit. This leaves
+  # it 20 days to succeed, and runs even if the formula could not be updated.
+  stay-active:
+    needs: update
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # With what the job before may have pushed.
+          ref: main
+      - name: Commit if there was nothing for long
+        env:
+          IDLE_DAYS: ${{ inputs.idle_days || '40' }}
+        run: |
+          days=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          echo "The last commit is $days days old"
+          if [ "$days" -ge "$IDLE_DAYS" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit --allow-empty -m 'Keep the schedule active'
+            git push
+          fi
