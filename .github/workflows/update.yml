@@ -1,0 +1,45 @@
+# Follow the releases of MA-TUI, and try the formula before publishing it.
+name: Update
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Look for a new release
+        id: look
+        run: |
+          echo "version=$(./update.sh)" >> "$GITHUB_OUTPUT"
+          git diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Try the formula
+        if: steps.look.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libasound2t64
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew tap-new --no-git local/try
+          cp Formula/ma-tui.rb "$(brew --repository)/Library/Taps/local/homebrew-try/Formula/"
+          brew install local/try/ma-tui
+          brew test local/try/ma-tui
+      - name: Publish
+        if: steps.look.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.look.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "ma-tui $VERSION"
+          git push
