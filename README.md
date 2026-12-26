@@ -1,7 +1,7 @@
 # Homebrew tap of MA-TUI
 
 [MA-TUI](https://github.com/RomRider/ma-tui) is Music Assistant in your terminal. On Linux
-with x86-64:
+with x86-64, and from version 2.1.0 on ARM64:
 
 ```sh
 brew install romrider/tap/ma-tui
