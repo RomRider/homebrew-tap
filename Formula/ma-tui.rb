@@ -1,19 +1,19 @@
 class MaTui < Formula
   desc "Music Assistant in your terminal, as a controller and a speaker"
   homepage "https://github.com/RomRider/ma-tui"
-  version "2.2.0"
+  version "2.3.0"
   license "MIT"
 
   depends_on :linux
 
   on_intel do
-    url "https://github.com/RomRider/ma-tui/releases/download/v2.2.0/ma-tui-v2.2.0-linux-x86_64.tar.gz"
-    sha256 "30cd60c901bf892cd073d783dfe9a6f5cacbe0c4ae721455aee3e29617dfa0c6"
+    url "https://github.com/RomRider/ma-tui/releases/download/v2.3.0/ma-tui-v2.3.0-linux-x86_64.tar.gz"
+    sha256 "f2c693ce9685e5cf19d6e86b54592e55bd8b6b0e25619e35108ae74c60b58ec3"
   end
 
   on_arm do
-    url "https://github.com/RomRider/ma-tui/releases/download/v2.2.0/ma-tui-v2.2.0-linux-aarch64.tar.gz"
-    sha256 "815980f05b40d47edf397cfe32fca713be9e8d5c4285c327efdc78af9dd0d1be"
+    url "https://github.com/RomRider/ma-tui/releases/download/v2.3.0/ma-tui-v2.3.0-linux-aarch64.tar.gz"
+    sha256 "83a898d3d85cdcb7a1c2ec128aba671f0a42bfc21c1c8249e214e4a6ce22a84c"
   end
 
   def install
